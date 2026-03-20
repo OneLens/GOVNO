@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Email Builder</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="sidebar-top">
+        <h1>Email Builder</h1>
+        <div class="sidebar-subtitle">Конструктор писем</div>
+      </div>
+
+      <div class="menu-stack">
+        <section class="menu-group is-open" data-menu-group="appearance">
+          <button type="button" class="menu-trigger" data-menu-trigger="appearance">
+            <span>Оформление</span>
+            <span class="menu-arrow">▾</span>
+          </button>
+          <div class="menu-body">
+            <label>
+              <span>Тема</span>
+              <select id="template">
+                <option value="darkPremium">Тёмный премиум</option>
+                <option value="lightCorporate">Светлый корпоративный</option>
+                <option value="editorialMinimal">Минималистичный</option>
+              </select>
+            </label>
+
+            <div class="variant-box">
+              <div class="variant-label">ID варианта</div>
+              <div id="variantId" class="variant-value"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="menu-group" data-menu-group="variants">
+          <button type="button" class="menu-trigger" data-menu-trigger="variants">
+            <span>Варианты текста</span>
+            <span class="menu-arrow">▾</span>
+          </button>
+          <div class="menu-body">
+            <label>
+              <span>Вариант заголовка</span>
+              <select id="titleVariant">
+                <option value="0">Вариант 1</option>
+                <option value="1">Вариант 2</option>
+                <option value="2">Вариант 3</option>
+              </select>
+            </label>
+
+            <label>
+              <span>Вариант подзаголовка</span>
+              <select id="leadVariant">
+                <option value="0">Вариант 1</option>
+                <option value="1">Вариант 2</option>
+                <option value="2">Вариант 3</option>
+              </select>
+            </label>
+
+            <label>
+              <span>Вариант кнопки</span>
+              <select id="ctaVariant">
+                <option value="0">Вариант 1</option>
+                <option value="1">Вариант 2</option>
+                <option value="2">Вариант 3</option>
+              </select>
+            </label>
+
+            <button type="button" id="randomizeVariantsBtn">Случайно перемешать</button>
+          </div>
+        </section>
+
+        <section class="menu-group" data-menu-group="blocks">
+          <button type="button" class="menu-trigger" data-menu-trigger="blocks">
+            <span>Блоки письма</span>
+            <span class="menu-arrow">▾</span>
+          </button>
+          <div class="menu-body">
+            <p class="menu-note">
+              Нажми на блок, чтобы открыть его настройки справа.
+            </p>
+
+            <div id="blocksManager" class="blocks-manager"></div>
+
+            <button type="button" id="resetBlocksBtn">Сбросить порядок блоков</button>
+          </div>
+        </section>
+
+        <section class="menu-group" data-menu-group="export">
+          <button type="button" class="menu-trigger" data-menu-trigger="export">
+            <span>Экспорт</span>
+            <span class="menu-arrow">▾</span>
+          </button>
+          <div class="menu-body">
+            <button type="button" id="copyHtmlBtn">Копировать HTML</button>
+            <button type="button" id="downloadHtmlBtn">Скачать HTML</button>
+            <button type="button" id="exportConfigBtn">Скачать конфиг</button>
+
+            <label>
+              <span>Загрузить конфиг</span>
+              <input id="importConfigInput" type="file" accept=".json" />
+            </label>
+          </div>
+        </section>
+
+        <section class="menu-group" data-menu-group="batch">
+          <button type="button" class="menu-trigger" data-menu-trigger="batch">
+            <span>Пакетная генерация</span>
+            <span class="menu-arrow">▾</span>
+          </button>
+          <div class="menu-body">
+            <label>
+              <span>Количество писем</span>
+              <input id="batchSize" type="number" min="1" max="200" value="10" />
+            </label>
+
+            <label>
+              <span>Перемешивать заголовки</span>
+              <select id="batchShuffleTitle">
+                <option value="1">Да</option>
+                <option value="0">Нет</option>
+              </select>
+            </label>
+
+            <label>
+              <span>Перемешивать подзаголовки</span>
+              <select id="batchShuffleLead">
+                <option value="1">Да</option>
+                <option value="0">Нет</option>
+              </select>
+            </label>
+
+            <label>
+              <span>Перемешивать CTA</span>
+              <select id="batchShuffleCta">
+                <option value="1">Да</option>
+                <option value="0">Нет</option>
+              </select>
+            </label>
+
+            <label>
+              <span>Перемешивать примечания</span>
+              <select id="batchShuffleNote">
+                <option value="1">Да</option>
+                <option value="0">Нет</option>
+              </select>
+            </label>
+
+            <button type="button" id="generateBatchBtn">Собрать ZIP</button>
+          </div>
+        </section>
+      </div>
+    </aside>
+
+    <main class="workspace">
+      <section class="workspace-top">
+        <section class="editor-panel">
+          <div class="section-head">
+            <div>
+              <div class="eyebrow">Редактор</div>
+              <h2 id="editorTitle">Настройки блока</h2>
+            </div>
+          </div>
+
+          <div id="selectedBlockEditor" class="selected-block-editor"></div>
+        </section>
+
+        <section class="preview-panel">
+          <div class="section-head">
+            <div>
+              <div class="eyebrow">Просмотр</div>
+              <h2>Предпросмотр письма</h2>
+            </div>
+          </div>
+          <iframe id="previewFrame"></iframe>
+        </section>
+      </section>
+
+      <section class="code-panel">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow">Код</div>
+            <h2>Сгенерированный HTML</h2>
+          </div>
+        </div>
+        <textarea id="htmlOutput" readonly></textarea>
+      </section>
+    </main>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script src="templates.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
